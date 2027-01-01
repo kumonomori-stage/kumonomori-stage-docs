@@ -122,7 +122,9 @@
   `https://kumonomori-stage.sengok029.workers.dev/vault-access-6c31b5ae9f`
 - 作り手ID・パッケージID・合言葉を入力する標準的なフォームで、合言葉欄は通常のパスワード入力欄（`autocomplete="current-password"`）です。**ChatGPT 側のパスワード管理機能に合言葉を保存し、復旧時に呼び出す**使い方を想定しています（実際に保存・呼び出しできるかは、各自の復旧試験で確認してください）。
 - このフォームは公開ページ・検索・サイトマップ・案内文には載せていません（`noindex` つき）。URL自体は秘密扱いではなく、安全性は合言葉の照合と試行制限・ロックで担保します。
-- 断片Bは、画面に表示する代わりに **JSONファイルでダウンロード**もできます（フォームの「JSONファイルでダウンロード」ボタン）。ファイル名は `kumonomori-vault-fragment-b-<packageId>.json` で、中身は `{ creatorId, packageId, fragmentB }` です。ダウンロードは、検証が成功したときに限って、画面表示と同じ試行制限・ロック・通知の経路で発行されます（`Content-Disposition: attachment`／`Cache-Control: no-store` つきで、サーバー側には保存されません）。プログラムで復号まで自動化する場合は、こちらが確実です。
+- 断片Bは、画面に表示する代わりに **JSONファイルでダウンロード**もできます（フォームの「JSONファイルでダウンロード」ボタン）。ファイル名は `kumonomori-vault-fragment-b-<packageId>.json` で、中身は `{ creatorId, packageId,
+- fragmentB }` です。ダウンロードは、検証が成功したときに限って、画面表示と同じ試行制限・ロック・通知の経路で発行されます（`Content-Disposition: attachment`／`Cache-Control: no-store` つきで、サーバー側には保存されません）。プログラムで復号まで自動化する場合は、こちらが確実です。
+- 認証とダウンロードを分けた**2段階の形**もあります。画面表示で認証が成功すると、結果画面に別のボタン「JSONをダウンロード」が出ます。このボタンは、認証成功時にだけ発行される使い捨てのダウンロード用トークン（有効期限は既定5分、一度使うと失効）を使い、専用のダウンロード口 `GET /vault-access-<乱数>/download/<トークン>` から同じJSONを返します。認証なし・トークンの再利用・期限切れではファイルは出ません。ダウンロードの実行も、画面表示と同じ取り出し成功として扱われます。
 - 検証・試行制限・ロックは、REST の受け渡し口と全く同じ仕組みです。成功すると断片Bが画面上にだけ表示され、保存はされません。
 
 ---
@@ -245,6 +247,7 @@
 | `POST /api/creators/vault/deposit` | 本人トークン | 暗号文をステージ保管庫へ預け入れ。応答で断片Aを返す |
 | `POST /api/creators/vault/retrieve` | 不要（本人確認つき） | 保管庫から暗号文と断片Bを取り出す。本人確認は OAuth Bearer か合言葉 |
 | `POST /api/creators/vault/fragment-release` | 不要（本人確認つき） | パッケージの断片Bを受け取る。本人確認は OAuth Bearer か合言葉 |
+| `GET /vault-access-<乱数>/download/<トークン>` | 認証フォームの2段階ダウンロード（使い捨てトークン） | 認証成功時に発行 |
 | `GET /api/creators/vault/status` | 本人トークン | 保管庫の状態確認（秘密は含めない） |
 | `DELETE /api/creators/vault` | 本人トークン | 保管庫の削除 |
 
