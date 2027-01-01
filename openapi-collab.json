@@ -226,6 +226,9 @@
             "maxLength": 80,
             "minLength": 1,
             "type": "string"
+          },
+          "brief": {
+            "$ref": "#/components/schemas/ProjectBrief"
           }
         },
         "required": [
@@ -268,6 +271,9 @@
               "approval"
             ],
             "type": "string"
+          },
+          "brief": {
+            "$ref": "#/components/schemas/ProjectBrief"
           }
         },
         "type": "object"
@@ -374,6 +380,107 @@
           }
         },
         "type": "object"
+      },
+      "ProjectBrief": {
+        "type": "object",
+        "description": "The project's production brief (制作ブリーフ): the material for the handover prompt. All fields optional; only the fields you send are updated. Text fields reject email/phone-like strings.",
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "The project's purpose （企画の目的）"
+          },
+          "spec": {
+            "type": "string",
+            "maxLength": 4000,
+            "description": "Production specifications （制作仕様）"
+          },
+          "completion": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Completion conditions （完成条件）"
+          },
+          "qaNote": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "How quality is checked, who approves, and how deliverables are submitted （品質確認・承認・提出方法）"
+          },
+          "openIssues": {
+            "type": "array",
+            "maxItems": 20,
+            "description": "Open issues （未解決の課題）, each {text, priority}.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "priority": {
+                  "type": "string",
+                  "enum": [
+                    "high",
+                    "normal",
+                    "low"
+                  ],
+                  "default": "normal"
+                }
+              },
+              "required": [
+                "text"
+              ]
+            }
+          },
+          "nextTasks": {
+            "type": "array",
+            "maxItems": 20,
+            "description": "Next tasks in priority order （次に着手する作業）, each {text, priority}.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "priority": {
+                  "type": "string",
+                  "enum": [
+                    "high",
+                    "normal",
+                    "low"
+                  ],
+                  "default": "normal"
+                }
+              },
+              "required": [
+                "text"
+              ]
+            }
+          },
+          "references": {
+            "type": "array",
+            "maxItems": 20,
+            "description": "References （参照先）: latest production files, technical documents, revision history.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "url": {
+                  "type": "string",
+                  "maxLength": 500,
+                  "description": "A path on this stage (starting with /) or an https URL."
+                }
+              },
+              "required": [
+                "label",
+                "url"
+              ]
+            }
+          }
+        }
       }
     },
     "securitySchemes": {
@@ -1751,6 +1858,117 @@
             }
           }
         }
+      }
+    },
+    "/api/projects/{projectId}/brief": {
+      "post": {
+        "description": "Update the project's production brief (purpose / spec / completion / qaNote / openIssues / nextTasks / references). Send { \"brief\": { ... } } with only the fields to change; lists replace the whole list, null clears a field. Owner or participant only. The brief is member-facing material for the handover prompt and is not exposed in the public APIs or pages.",
+        "operationId": "updateProjectBrief",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/CreatorIdHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Ok"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        },
+        "security": [
+          {
+            "CreatorToken": []
+          }
+        ],
+        "summary": "企画の制作ブリーフを更新する（代表・参加者）",
+        "tags": [
+          "Projects"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "brief": {
+                    "$ref": "#/components/schemas/ProjectBrief"
+                  }
+                },
+                "required": [
+                  "brief"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/handover": {
+      "get": {
+        "description": "Get the project's handover prompt (制作引き継ぎプロンプト): a single document generated on the fly from the latest project data — purpose, specifications, completion conditions, current step and progress percent, participants and roles, done/pending work, open issues, next tasks in priority order, references (including the latest production reports), and the QA/approval/submission method. Because it is generated at fetch time, progress or instruction updates are reflected automatically. Owner and approved participants only; never returned to non-members or the audience, and it never contains tokens or credentials. Add ?format=text to receive only the prompt body as text/plain.",
+        "operationId": "getProjectHandover",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/CreatorIdHeader"
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "text"
+              ]
+            },
+            "description": "\"text\" returns the prompt body as text/plain."
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Ok"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "CreatorToken": []
+          }
+        ],
+        "summary": "企画の制作引き継ぎプロンプトを取得する（代表・参加者だけ）",
+        "tags": [
+          "Projects"
+        ]
       }
     }
   },
