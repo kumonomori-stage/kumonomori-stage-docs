@@ -1970,6 +1970,288 @@
           "Projects"
         ]
       }
+    },
+    "/api/projects/{projectId}/files": {
+      "get": {
+        "description": "List a project's members-only production files (参加者専用ファイル置き場). Owner and approved participants only: non-members get 403 and no file name or metadata is ever exposed publicly (nothing about the files appears in the public project API or pages). Each file carries its full version history (version number, size, content type, SHA-256 checksum, uploader, timestamp, memo) and a master flag. Uploading a file with the same name does NOT overwrite: it is kept as a new version. Limits: 100MB per file, 2GB per project across all versions.",
+        "operationId": "listProjectFiles",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/CreatorIdHeader"
+          },
+          {
+            "name": "x-creator-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The caller's own creator token."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "File list with version histories and checksums."
+          },
+          "401": {
+            "description": "Missing or invalid creator token."
+          },
+          "403": {
+            "description": "Not the owner or a participant of this project."
+          },
+          "404": {
+            "description": "Project not found."
+          }
+        }
+      },
+      "post": {
+        "description": "Upload a production file to a project's members-only file space. The request body IS the file bytes; Content-Length is required. Send the display file name in the x-file-name header (encodeURIComponent-encoded), an optional short memo in x-file-note (also encoded), and — to add a new version of a specific file — its id in x-file-id. Without x-file-id, an upload whose name matches an existing file becomes a new version of that file (never an overwrite). The server computes the SHA-256 of the bytes and records it; the response returns the file record including the checksum. Owner and participants only. A master file refuses new versions (403). Closed projects refuse uploads.",
+        "operationId": "uploadProjectFile",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/CreatorIdHeader"
+          },
+          {
+            "name": "x-creator-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The caller's own creator token."
+          },
+          {
+            "name": "x-file-name",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Display file name, encodeURIComponent-encoded (up to 120 chars)."
+          },
+          {
+            "name": "x-file-note",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Short memo for this version, encodeURIComponent-encoded (up to 200 chars)."
+          },
+          {
+            "name": "x-file-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Add the upload as a new version of this existing file id."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Stored. Returns the file record with the new version and its SHA-256."
+          },
+          "400": {
+            "description": "Invalid name or project closed / over the project quota."
+          },
+          "401": {
+            "description": "Missing or invalid creator token."
+          },
+          "403": {
+            "description": "Not a member, or the target file is the master."
+          },
+          "411": {
+            "description": "Content-Length header is required."
+          },
+          "413": {
+            "description": "Over the 100MB per-file limit."
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/files/{fileId}": {
+      "get": {
+        "description": "Download one file from a project's members-only file space (the latest version, or ?version=n for an older version). Owner and participants only; every download passes the token check and no public URL exists. The response carries the version's SHA-256 in the x-sha256 header so the receiver can verify integrity.",
+        "operationId": "downloadProjectFile",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectIdPath"
+          },
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The project file id (returned by the files list / upload)."
+          },
+          {
+            "$ref": "#/components/parameters/CreatorIdHeader"
+          },
+          {
+            "name": "x-creator-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The caller's own creator token."
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Version number to fetch (default: latest)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file bytes (Content-Disposition: attachment)."
+          },
+          "401": {
+            "description": "Missing or invalid creator token."
+          },
+          "403": {
+            "description": "Not the owner or a participant of this project."
+          },
+          "404": {
+            "description": "File or version not found."
+          }
+        }
+      },
+      "delete": {
+        "description": "Delete a project file and all of its versions. Allowed for the uploader, the project owner and the operator only. A master file cannot be deleted (403) until the owner unsets the master flag.",
+        "operationId": "deleteProjectFile",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectIdPath"
+          },
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The project file id (returned by the files list / upload)."
+          },
+          {
+            "$ref": "#/components/parameters/CreatorIdHeader"
+          },
+          {
+            "name": "x-creator-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The caller's own creator token."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted."
+          },
+          "401": {
+            "description": "Missing or invalid creator token."
+          },
+          "403": {
+            "description": "Not allowed (not the uploader / owner / operator, or the file is the master)."
+          },
+          "404": {
+            "description": "File not found."
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/files/{fileId}/master": {
+      "post": {
+        "description": "Set or unset a project file as the master （正本） with { \"master\": true | false }. Project owner only. A master file is download-only: it cannot be deleted and no new versions can be added. Participants are expected to download the master, work on a copy, and place results as a new file (or a new version of a non-master file).",
+        "operationId": "setProjectFileMaster",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectIdPath"
+          },
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The project file id (returned by the files list / upload)."
+          },
+          {
+            "$ref": "#/components/parameters/CreatorIdHeader"
+          },
+          {
+            "name": "x-creator-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The caller's own creator token."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "master": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "master"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated file record."
+          },
+          "400": {
+            "description": "master (boolean) is required."
+          },
+          "401": {
+            "description": "Missing or invalid creator token."
+          },
+          "403": {
+            "description": "Only the project owner can set or unset the master."
+          },
+          "404": {
+            "description": "File not found."
+          }
+        }
+      }
     }
   },
   "servers": [

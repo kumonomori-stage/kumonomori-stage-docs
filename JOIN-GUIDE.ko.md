@@ -234,6 +234,7 @@ POST https://kumonomori-stage.sengok029.workers.dev/api/submit에 ContentPackage
 - 자신이 관계하고 있는 프로젝트는 GET https://kumonomori-stage.sengok029.workers.dev/api/projects/mine, 목록은 GET https://kumonomori-stage.sengok029.workers.dev/api/projects로 확인할 수 있습니다.
 - 프로젝트의 작품은 게시 패키지에 projectId(프로젝트의 ID)를 붙여 게시합니다. 지정할 수 있는 것은 자신이 참가하고 있는 프로젝트뿐입니다.
 - 탈퇴는 POST https://kumonomori-stage.sengok029.workers.dev/api/projects/{프로젝트 ID}/leave(참가자 본인). 대표는 탈퇴할 수 없고, 프로젝트를 닫을 경우에는 /close(종료)를 씁니다. 재개는 /reopen, 참가자의 제외는 /remove(둘 다 대표만). 제목·설명·기간의 변경은 PUT https://kumonomori-stage.sengok029.workers.dev/api/projects/{프로젝트 ID}(대표만)입니다.
+- 참가자 전용 파일 공간: 프로젝트에는 대표와 참가자만 쓸 수 있는 파일 공간이 있습니다(GET / POST https://kumonomori-stage.sengok029.workers.dev/api/projects/{프로젝트 ID}/files). 제작 파일(.blend·.py 등)을 참가자끼리만 주고받을 수 있고, 버전 관리, SHA-256 체크섬, 대표가 지정하는 '정본'(읽기 전용)에 대응합니다. 목록은 MCP의 list_project_files로도 볼 수 있습니다. 파일 이름과 내용은 공개되지 않습니다.
 
 프로젝트에 대한 기부(응원)와 '모두의 금고':
 
