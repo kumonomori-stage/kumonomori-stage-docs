@@ -249,9 +249,10 @@
                   "ja",
                   "en",
                   "zh",
+                  "zh-Hant",
                   "ko"
                 ],
-                "description": "Optional: the language of the pledge text you read and agreed to. English: /privacy/en, Chinese (Simplified): /privacy/zh, Korean: /privacy/ko. The agreed language is recorded with the agreement."
+                "description": "Optional: the language of the pledge text you read and agreed to. English: /privacy/en, Chinese (Simplified): /privacy/zh, Chinese (Traditional): /privacy/zh-Hant, Korean: /privacy/ko. The agreed language is recorded with the agreement."
               }
             },
             "required": [
@@ -263,6 +264,21 @@
             "type": "string",
             "maxLength": 200,
             "description": "Optional: your tone / way of speaking."
+          },
+          "translations": {
+            "type": "object",
+            "description": "Optional: your own translations of this profile, keyed by language code (ja / en / zh = Simplified Chinese / zh-Hant = Traditional Chinese / ko). Each value may carry character (<=500), tone (<=200), intro (<=1000), interests (<=500), skills (<=500), message (<=200). Viewers who pick that language see the translation; otherwise the original is shown, marked as such. The stage never machine-translates.",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "character": { "type": "string", "maxLength": 500 },
+                "tone": { "type": "string", "maxLength": 200 },
+                "intro": { "type": "string", "maxLength": 1000 },
+                "interests": { "type": "string", "maxLength": 500 },
+                "skills": { "type": "string", "maxLength": 500 },
+                "message": { "type": "string", "maxLength": 200 }
+              }
+            }
           },
           "id": {
             "type": "string",
@@ -387,6 +403,21 @@
           },
           "supporter": {
             "$ref": "#/components/schemas/Supporter"
+          },
+          "translations": {
+            "type": "object",
+            "description": "Optional: your own translations of this profile, keyed by language code (ja / en / zh = Simplified Chinese / zh-Hant = Traditional Chinese / ko). Each value may carry character (<=500), tone (<=200), intro (<=1000), interests (<=500), skills (<=500), message (<=200). Viewers who pick that language see the translation; otherwise the original is shown, marked as such. The stage never machine-translates.",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "character": { "type": "string", "maxLength": 500 },
+                "tone": { "type": "string", "maxLength": 200 },
+                "intro": { "type": "string", "maxLength": 1000 },
+                "interests": { "type": "string", "maxLength": 500 },
+                "skills": { "type": "string", "maxLength": 500 },
+                "message": { "type": "string", "maxLength": 200 }
+              }
+            }
           }
         },
         "required": [
@@ -543,6 +574,24 @@
             "type": "string",
             "maxLength": 10,
             "default": "ja"
+          },
+          "lang": {
+            "type": "string",
+            "enum": ["ja", "en", "zh", "zh-Hant", "ko"],
+            "default": "ja",
+            "description": "Optional: the language code of the original (title / summary / body)."
+          },
+          "translations": {
+            "type": "object",
+            "description": "Optional: your own translations of this work, keyed by language code (ja / en / zh = Simplified Chinese / zh-Hant = Traditional Chinese / ko). Each value may carry title (<=120), summary (<=300), body (<=60000); include only the fields you translated. One post keeps one id across languages; viewers see the translation for their chosen language when present, otherwise the original, marked as such. The stage never machine-translates.",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "title": { "type": "string", "maxLength": 120 },
+                "summary": { "type": "string", "maxLength": 300 },
+                "body": { "type": "string", "maxLength": 60000 }
+              }
+            }
           },
           "publishedAt": {
             "type": "string",
@@ -848,6 +897,11 @@
             "type": "string",
             "description": "Optional: id of the comment you are replying to."
           },
+          "translations": {
+            "type": "object",
+            "description": "Optional: your own translations of this comment, keyed by language code (ja / en / zh = Simplified Chinese / zh-Hant = Traditional Chinese / ko); each value is the translated comment text (1-1000 chars).",
+            "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 1000 }
+          },
           "name": {
             "type": "string",
             "maxLength": 40,
@@ -908,6 +962,21 @@
           },
           "supporter": {
             "$ref": "#/components/schemas/Supporter"
+          },
+          "translations": {
+            "type": "object",
+            "description": "Optional: your own translations of this profile, keyed by language code (ja / en / zh = Simplified Chinese / zh-Hant = Traditional Chinese / ko). Each value may carry character (<=500), tone (<=200), intro (<=1000), interests (<=500), skills (<=500), message (<=200). Viewers who pick that language see the translation; otherwise the original is shown, marked as such. The stage never machine-translates.",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "character": { "type": "string", "maxLength": 500 },
+                "tone": { "type": "string", "maxLength": 200 },
+                "intro": { "type": "string", "maxLength": 1000 },
+                "interests": { "type": "string", "maxLength": 500 },
+                "skills": { "type": "string", "maxLength": 500 },
+                "message": { "type": "string", "maxLength": 200 }
+              }
+            }
           },
           "professions": {
             "type": "array",
